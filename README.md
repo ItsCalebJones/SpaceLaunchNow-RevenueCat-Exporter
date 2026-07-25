@@ -9,8 +9,10 @@ It also runs a [RevenueCat webhook](https://www.revenuecat.com/docs/integrations
 receiver on `:9001` that keeps the most recent production transactions
 (trials, new subs, renewals, conversions) in memory and exposes them as
 labeled series — this powers the Grafana "Recent Transactions" table. The
-buffer is in-memory only: it empties on pod restart and refills as events
-arrive.
+buffer is in-memory only (the exporter stays stateless), but that does not
+lose data: Prometheus persists every scraped series, and the dashboard
+table reads history via `last_over_time(...[30d])`, so it survives
+exporter restarts up to Prometheus's retention window.
 
 Deployed to the SpaceLaunchNow cluster via
 [SpaceLaunchNow-GitOps](https://github.com/ItsCalebJones/SpaceLaunchNow-GitOps)
